@@ -39,14 +39,13 @@ taskSchema.index({ priority: 1 });
 taskSchema.index({ archived: 1 });
 taskSchema.index({ title: 'text', description: 'text' });
 
-taskSchema.pre('save', function (next) {
+taskSchema.pre('save', async function () {
   if (this.isModified('title') || this.isNew) {
     this.slug = slugify(this.title, { lower: true, strict: true }) + '-' + Date.now();
   }
   if (this.isModified('status') && this.status === 'completed' && !this.completedAt) {
     this.completedAt = new Date();
   }
-  next();
 });
 
 const Task = mongoose.model('Task', taskSchema);
